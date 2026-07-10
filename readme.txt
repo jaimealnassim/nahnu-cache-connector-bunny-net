@@ -2,8 +2,8 @@
 Contributors: ja1me4
 Tags: bunny cdn, cdn, cache, purge, performance
 Requires at least: 6.0
-Tested up to: 7.0
-Stable tag: 1.0.0.0
+Tested up to: 7.0.1
+Stable tag: 1.0.0.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,7 +20,7 @@ For full documentation visit [wpbunnyconnector.com](https://www.wpbunnyconnector
 
 Hooks into your active cache plugin so every purge is mirrored to Bunny CDN in real time. Where possible, per-URL purges are used instead of full zone wipes.
 
-**Supported cache plugins (15):**
+**Supported cache plugins (16):**
 
 * WP Rocket
 * LiteSpeed Cache
@@ -37,6 +37,7 @@ Hooks into your active cache plugin so every purge is mirrored to Bunny CDN in r
 * Super Page Cache (WP Cloudflare Page Cache)
 * ZiziCache
 * RunCache (Beta)
+* SWIS Performance by EWWW Image Optimizer
 
 = 74 edge rules, one-click deploy =
 
@@ -188,7 +189,7 @@ Available values for `WPBC_PERMA_REGION`: `de` (Falkenstein), `uk` (London), `ny
 
 = Does this work with any cache plugin? =
 
-It integrates with 15 specific cache plugins listed above. On sites not using any of them, you can still use the edge rules, manual purge, admin bar button, and CDN stats — purges just need to be triggered manually or via the post save / plugin update triggers rather than automatically mirroring a cache plugin's hooks.
+It integrates with 16 specific cache plugins listed above. On sites not using any of them, you can still use the edge rules, manual purge, admin bar button, and CDN stats — purges just need to be triggered manually or via the post save / plugin update triggers rather than automatically mirroring a cache plugin's hooks.
 
 = Do the ecommerce, membership, and LMS bypass rules deploy automatically? =
 
@@ -264,6 +265,10 @@ No data is sent to Nahnu Plugins or any third party other than Bunny.net.
 == Upgrade Notice ==
 
 == Changelog ==
+
+= 1.0.0.1 =
+* Added: SWIS Performance by EWWW Image Optimizer integration — swis_complete_cache_cleared and swis_site_cache_cleared (full purge), swis_cache_by_url_cleared (per-URL).
+* Updated: Tested up to WordPress 7.0.1.
 
 = 1.0.0.0 =
 * Initial public release.

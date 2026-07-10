@@ -45,6 +45,7 @@ class WPBC_Integrations {
 		$this->register_speedycache();
 		$this->register_zizicache();
 		$this->register_runcache();
+		$this->register_swis();
 	}
 
 	// ── Super Page Cache (WP Cloudflare Page Cache) ───────────────────────────
@@ -517,6 +518,33 @@ class WPBC_Integrations {
 		}
 	}
 
+	// ── SWIS Performance (EWWW Image Optimizer) ─────────────────────────────────
+
+	private function register_swis(): void {
+		// Full purge: fires after SWIS clears its entire disk cache or home site cache.
+		add_action( 'swis_complete_cache_cleared', [ $this, 'on_purge_all_generic' ], 20, 0 );
+		add_action( 'swis_site_cache_cleared',     [ $this, 'on_purge_all_generic' ], 20, 0 );
+		// Per-URL purge: fires after SWIS clears a single page from its disk cache.
+		// Arguments: $url (string), $post_id (int).
+		add_action( 'swis_cache_by_url_cleared',   [ $this, 'on_swis_purge_url'    ], 20, 2 );
+	}
+
+	/**
+	 * SWIS Performance per-URL purge.
+	 * Fires via do_action('swis_cache_by_url_cleared', $url, $post_id).
+	 *
+	 * @param string $url     The full URL just cleared from the SWIS disk cache.
+	 * @param int    $post_id The post ID for the cleared URL (0 if unknown).
+	 */
+	public function on_swis_purge_url( $url, $post_id ): void {
+		$url = esc_url_raw( (string) $url );
+		if ( $url === '' || ! self::api()->is_configured() ) {
+			return;
+		}
+		update_option( 'wpbc_cache_plugin_last_purge', current_time( 'mysql' ), false );
+		self::api()->purge_url( $url );
+	}
+
 	// ── ZiziCache ─────────────────────────────────────────────────────────────
 
 	private function register_zizicache(): void {
@@ -670,6 +698,9 @@ class WPBC_Integrations {
 		if ( defined( 'RUNCACHE_VERSION' ) ) {
 			$active[] = 'runcache';
 		}
+		if ( defined( 'SWIS_PLUGIN_FILE' ) ) {
+			$active[] = 'swis';
+		}
 
 		return $active;	}
 
@@ -753,6 +784,11 @@ class WPBC_Integrations {
 				'type'     => 'RunCloud',
 				'hooks'    => "runcache_after_purge_all (full)\nruncache_after_purge_url (per-URL)\nruncache_after_purge_post (per-post + URLs)",
 				'beta'     => true,
+			],
+			'swis'         => [
+				'name'     => 'SWIS Performance',
+				'type'     => 'EWWW Image Optimizer',
+				'hooks'    => "swis_complete_cache_cleared (full)\nswis_site_cache_cleared (full)\nswis_cache_by_url_cleared (per-URL + post ID)",
 			],
 		];
 	}

@@ -3,7 +3,7 @@
  * Plugin Name:       Nahnu Cache Connector for Bunny.net
  * Plugin URI:        https://www.wpbunnyconnector.com/
  * Description:       Connects WordPress cache plugins to Bunny.net CDN. Automatic purging, 75 edge rules, cache warming, Perma-Cache cleanup, and live CDN stats, all in one place.
- * Version:           1.0.0.0
+ * Version:           1.0.0.1
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            ja1me4
@@ -19,7 +19,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPBC_VERSION', '1.0.0.0' );
+define( 'WPBC_VERSION', '1.0.0.1' );
 define( 'WPBC_FILE',    __FILE__ );
 define( 'WPBC_DIR',     plugin_dir_path( __FILE__ ) );
 define( 'WPBC_URL',     plugin_dir_url( __FILE__ ) );
