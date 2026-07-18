@@ -3,7 +3,7 @@ Contributors: ja1me4
 Tags: bunny cdn, cdn, cache, purge, performance
 Requires at least: 6.0
 Tested up to: 7.0.1
-Stable tag: 1.0.0.1
+Stable tag: 1.0.0.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -265,6 +265,9 @@ No data is sent to Nahnu Plugins or any third party other than Bunny.net.
 == Upgrade Notice ==
 
 == Changelog ==
+
+= 1.0.0.2 =
+* Added: BerqWP integration — berqwp_flush_all_cache and berqwp_purge_cdn (full purge), berqwp_flush_page_cache (per-URL path slug).
 
 = 1.0.0.1 =
 * Added: SWIS Performance by EWWW Image Optimizer integration — swis_complete_cache_cleared and swis_site_cache_cleared (full purge), swis_cache_by_url_cleared (per-URL).

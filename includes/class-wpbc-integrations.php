@@ -46,6 +46,7 @@ class WPBC_Integrations {
 		$this->register_zizicache();
 		$this->register_runcache();
 		$this->register_swis();
+		$this->register_berqwp();
 	}
 
 	// ── Super Page Cache (WP Cloudflare Page Cache) ───────────────────────────
@@ -518,6 +519,36 @@ class WPBC_Integrations {
 		}
 	}
 
+	// ── BerqWP ────────────────────────────────────────────────────────────────────
+
+	private function register_berqwp(): void {
+		// Full purge: fires after BerqWP deletes all cache files.
+		add_action( 'berqwp_flush_all_cache', [ $this, 'on_purge_all_generic'   ], 20, 0 );
+		// Full purge: fires after BerqWP purges its CDN layer (third-party CDN integrations).
+		add_action( 'berqwp_purge_cdn',       [ $this, 'on_purge_all_generic'   ], 20, 0 );
+		// Per-URL purge: fires after BerqWP flushes a single page from its cache.
+		// Argument is a URL path slug (e.g. /my-page/) — prepend home_url() to build the full URL.
+		add_action( 'berqwp_flush_page_cache', [ $this, 'on_berqwp_flush_page'  ], 20, 1 );
+	}
+
+	/**
+	 * BerqWP per-page purge.
+	 * Fires via do_action('berqwp_flush_page_cache', $slug).
+	 *
+	 * @param string $slug URL path slug just flushed from the BerqWP cache (e.g. /my-page/).
+	 */
+	public function on_berqwp_flush_page( $slug ): void {
+		if ( ! self::api()->is_configured() ) {
+			return;
+		}
+		$url = esc_url_raw( trailingslashit( home_url() ) . ltrim( (string) $slug, '/' ) );
+		if ( $url === '' ) {
+			return;
+		}
+		update_option( 'wpbc_cache_plugin_last_purge', current_time( 'mysql' ), false );
+		self::api()->purge_url( $url );
+	}
+
 	// ── SWIS Performance (EWWW Image Optimizer) ─────────────────────────────────
 
 	private function register_swis(): void {
@@ -701,6 +732,9 @@ class WPBC_Integrations {
 		if ( defined( 'SWIS_PLUGIN_FILE' ) ) {
 			$active[] = 'swis';
 		}
+		if ( defined( 'BERQWP_VERSION' ) ) {
+			$active[] = 'berqwp';
+		}
 
 		return $active;	}
 
@@ -789,6 +823,11 @@ class WPBC_Integrations {
 				'name'     => 'SWIS Performance',
 				'type'     => 'EWWW Image Optimizer',
 				'hooks'    => "swis_complete_cache_cleared (full)\nswis_site_cache_cleared (full)\nswis_cache_by_url_cleared (per-URL + post ID)",
+			],
+			'berqwp'       => [
+				'name'     => 'BerqWP',
+				'type'     => 'BerqWP',
+				'hooks'    => "berqwp_flush_all_cache (full)\nberqwp_purge_cdn (full)\nberqwp_flush_page_cache (per-URL slug)",
 			],
 		];
 	}
